@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mala Pronta</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mala Pronta">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#ff6a2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday travel tool, confident and clear
+   IDEA a luggage tag plus an airport departures board
+   PICTURE the suitcase itself, filling with orange as the list grows, beside the forecast strip
+   COLOUR white ground, ink blue-black, suitcase orange, sky blue for weather, rain blue
+   TYPE Barlow Condensed (airport signage) + Barlow
+   LAYOUT laptop: form column left, suitcase + forecast right, list below in columns; phone: title, picture, form, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1720);--ink:light-dark(#14202e,#eef2f6);--mut:light-dark(#5a6878,#9fb0c2);--ln:light-dark(#dde3ea,#2a3746);--pan:light-dark(#f4f7fa,#17222e);--or:#ff6a2b;--or2:light-dark(#ffe3d6,#4a2516);--sky:light-dark(#2f80ed,#6aa8ff);--rain:light-dark(#1d5fbf,#7fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(36px,5vw,52px)}
+h2{font-size:26px}
+h3{font-size:20px}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.top{background:var(--or);color:#1a0f08;padding-top:max(clamp(22px,3.5vw,48px),env(safe-area-inset-top))}
+.top p{margin:6px 0 0;max-width:60ch;font-size:17px}
+.wrap{max-width:1240px;margin:0 auto}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:start}
+form{background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:20px;display:grid;gap:14px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:5px}
+input[type=text],input[type=number],input[type=date],select{width:100%;font:16px Barlow,sans-serif;padding:10px 12px;min-height:44px;border:1.5px solid var(--ln);border-radius:9px;background:var(--bg);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid var(--sky);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{margin:0;flex:1 1 0;font-weight:500}
+.seg input{position:absolute;opacity:0}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1.5px solid var(--ln);border-radius:9px;cursor:pointer;text-align:center;background:var(--bg)}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button{font:600 17px Barlow,sans-serif;min-height:46px;border:0;border-radius:10px;padding:10px 18px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ln);font-size:15px;min-height:44px}
+button:active{transform:translateY(1px)}
+.sugg{list-style:none;margin:4px 0 0;padding:0;border:1px solid var(--ln);border-radius:9px;background:var(--bg);overflow:hidden}
+.sugg li button{width:100%;text-align:left;background:transparent;color:var(--ink);font-weight:500;border-radius:0;min-height:44px}
+.sugg li button:hover{background:var(--pan)}
+.stop{display:grid;grid-template-columns:minmax(0,1fr) 76px 44px;gap:6px;margin-bottom:8px;position:relative}
+.stop .x{min-height:44px;padding:0;background:transparent;color:var(--mut);border:1.5px solid var(--ln);font-size:20px}
+.stop .sugg{grid-column:1/-1;margin:0}
+.sub{border-left:3px solid var(--or);padding-left:12px}
+.sub[hidden]{display:none}
+.tot{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:18px}
+.chips label{flex:1 1 30%}
+.wl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wl a{display:inline-flex;align-items:center;min-height:36px;padding:4px 12px;border-radius:18px;border:1.5px solid var(--sky);color:var(--sky);text-decoration:none;font-weight:600;font-size:14px}
+.wl a:hover{background:var(--sky);color:var(--bg)}
+.day .s{font-size:12px;color:var(--or);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{display:grid;gap:18px}
+.hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center;background:var(--pan);border:1px solid var(--ln);border-radius:14px;padding:20px}
+.fig{position:relative;height:300px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.dest{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:clamp(30px,4vw,44px);line-height:1}
+.meta{color:var(--mut);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:14px}
+.stat{border-top:2px solid var(--ink);padding-top:6px}
+.stat b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1;white-space:nowrap}
+.stat small{color:var(--mut);font-size:14px}
+.note{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:9px;background:var(--or2)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.day{flex:0 0 92px;scroll-snap-align:start;border:1px solid var(--ln);border-radius:12px;padding:10px 8px;text-align:center;background:var(--bg)}
+.day .d{font-size:14px;color:var(--mut)}
+.day svg{width:40px;height:40px;display:block;margin:4px auto}
+.day .t{font-weight:600;white-space:nowrap}
+.day .t span{color:var(--mut);font-weight:400}
+.rb{height:6px;border-radius:3px;background:var(--ln);margin-top:6px;overflow:hidden}
+.rb i{display:block;height:100%;background:var(--rain)}
+.day .p{font-size:13px;color:var(--rain);white-space:nowrap}
+.manual{display:none;gap:10px;background:var(--pan);border:1px dashed var(--mut);border-radius:12px;padding:14px}
+.manual.on{display:grid}
+.lhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.prog{flex:1 1 220px;max-width:360px}
+.pbar{height:10px;border-radius:5px;background:var(--pan);border:1px solid var(--ln);overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--or);transition:width .3s}
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.cat{border:1px solid var(--ln);border-radius:14px;padding:16px;background:var(--bg)}
+.cat h3{display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--or);padding-bottom:6px;margin-bottom:6px}
+.cat h3 small{font:500 14px Barlow,sans-serif;color:var(--mut)}
+.it{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.it:last-child{border-bottom:0}
+.it input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--or);flex:none}
+.it .q{margin-left:auto;font-weight:600;white-space:nowrap;padding-left:8px}
+.it em{display:block;font-style:normal;font-size:14px;color:var(--mut)}
+.it.done span{text-decoration:line-through;color:var(--mut)}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:20px}
+.tip{background:var(--pan);border-left:4px solid var(--sky);border-radius:8px;padding:12px 14px;font-size:15px}
+.tip b{display:block}
+.foot{color:var(--mut);font-size:14px}
+.foot a{color:var(--sky)}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{order:-1}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr)}.fig{height:220px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>Mala Pronta</h1>
+<p>Diga para onde vai, por quantos dias e como. O app consulta a previsão do tempo do destino e monta a lista do que levar.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="grid">
+<form id="f" autocomplete="off">
+  <div>
+    <label>Destinos, na ordem da viagem</label>
+    <div id="stops"></div>
+    <button type="button" class="ghost" id="addStop" style="width:100%;margin-top:8px">+ Adicionar destino</button>
+  </div>
+  <div class="row2">
+    <div><label for="ida">Data de ida</label><input type="date" id="ida"></div>
+    <div><label>Total</label><div class="tot" id="tot">5 dias</div></div>
+  </div>
+  <div>
+    <label>Objetivo da viagem <span style="font-weight:400;color:var(--mut)">(pode marcar mais de um)</span></label>
+    <div class="seg chips">
+      <label><input type="checkbox" name="obj" value="neg" id="ob-neg"><span>Negócios</span></label>
+      <label><input type="checkbox" name="obj" value="tur" id="ob-tur" checked><span>Turismo</span></label>
+      <label><input type="checkbox" name="obj" value="desc" id="ob-desc"><span>Descanso</span></label>
+      <label><input type="checkbox" name="obj" value="praia" id="ob-praia"><span>Praia</span></label>
+      <label><input type="checkbox" name="obj" value="trilha" id="ob-trilha"><span>Trilha</span></label>
+      <label><input type="checkbox" name="obj" value="esp" id="ob-esp"><span>Esporte</span></label>
+    </div>
+  </div>
+  <div class="sub" id="espBox" hidden>
+    <label>Quais esportes?</label>
+    <div class="seg chips"><label><input type="checkbox" name="esp" value="musc" id="esp-musc"><span>Musculação</span></label><label><input type="checkbox" name="esp" value="surf" id="esp-surf"><span>Surf</span></label><label><input type="checkbox" name="esp" value="fut" id="esp-fut"><span>Futebol</span></label><label><input type="checkbox" name="esp" value="raq" id="esp-raq"><span>Raquete</span></label><label><input type="checkbox" name="esp" value="bike" id="esp-bike"><span>Bike</span></label><label><input type="checkbox" name="esp" value="nat" id="esp-nat"><span>Natação</span></label><label><input type="checkbox" name="esp" value="corr" id="esp-corr"><span>Corrida</span></label></div>
+  </div>
+  <div>
+    <label>Com quem você vai</label>
+    <div class="seg">
+      <label><input type="radio" name="comp" value="so" id="cp-so" checked><span>Sozinho</span></label>
+      <label><input type="radio" name="comp" value="amigos" id="cp-am"><span>Amigos</span></label>
+      <label><input type="radio" name="comp" value="rom" id="cp-ro"><span>Romântica</span></label>
+      <label><input type="radio" name="comp" value="fam" id="cp-fa"><span>Família</span></label>
+    </div>
+  </div>
+  <div>
+    <label>Vai ter algum evento?</label>
+    <div class="seg">
+      <label><input type="radio" name="tevt" value="nao" id="ev-nao" checked><span>Não</span></label>
+      <label><input type="radio" name="tevt" value="sim" id="ev-sim"><span>Sim</span></label>
+    </div>
+  </div>
+  <div class="sub" id="evtBox" hidden>
+    <label>Quais eventos?</label>
+    <div class="seg chips"><label><input type="checkbox" name="evt" value="show" id="evt-show"><span>Show</span></label><label><input type="checkbox" name="evt" value="jantar" id="evt-jantar"><span>Jantar romântico</span></label><label><input type="checkbox" name="evt" value="casam" id="evt-casam"><span>Casamento</span></label><label><input type="checkbox" name="evt" value="form" id="evt-form"><span>Formatura</span></label><label><input type="checkbox" name="evt" value="aniv" id="evt-aniv"><span>Aniversário</span></label><label><input type="checkbox" name="evt" value="balada" id="evt-balada"><span>Balada eletrônica</span></label></div>
+  </div>
+  <div>
+    <label>Sexo</label>
+    <div class="seg" role="radiogroup">
+      <label><input type="radio" name="sexo" value="f" id="sx-f"><span>Feminino</span></label>
+      <label><input type="radio" name="sexo" value="m" id="sx-m" checked><span>Masculino</span></label>
+      <label><input type="radio" name="sexo" value="n" id="sx-n"><span>Não informar</span></label>
+    </div>
+  </div>
+  <div>
+    <label>Como vai viajar</label>
+    <div class="seg">
+      <label><input type="radio" name="trans" value="aviao" id="tr-a" checked><span>Avião</span></label>
+      <label><input type="radio" name="trans" value="carro" id="tr-c"><span>Carro</span></label>
+    </div>
+  </div>
+  <div>
+    <label>Tamanho da mala</label>
+    <div class="seg">
+      <label><input type="radio" name="mala" value="p" id="ml-p" checked><span>Menor (de mão)</span></label>
+      <label><input type="radio" name="mala" value="g" id="ml-g"><span>Maior (despachar)</span></label>
+    </div>
+  </div>
+  <button type="submit" id="go">Montar minha mala</button>
+</form>
+
+<section class="side">
+  <div class="hero">
+    <div class="fig" id="fig" aria-label="Mala mostrando a ocupação estimada"><svg id="sv"></svg></div>
+    <div>
+      <div class="dest" id="dn">…</div>
+      <div class="meta" id="dm"></div>
+      <div class="stats" id="st"></div>
+      <div class="note" id="nt" hidden></div>
+      <div class="wl" id="wl"></div>
+    </div>
+  </div>
+  <div class="days" id="days" aria-label="Previsão por dia"></div>
+  <div class="manual" id="man">
+    <b id="manTxt">Não deu para buscar a previsão. Escolha o clima esperado:</b>
+    <div class="seg">
+      <label><input type="radio" name="clima" value="frio" id="cl-f"><span>Frio</span></label>
+      <label><input type="radio" name="clima" value="ameno" id="cl-a" checked><span>Ameno</span></label>
+      <label><input type="radio" name="clima" value="quente" id="cl-q"><span>Quente</span></label>
+    </div>
+    <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="chuva" style="width:20px;height:20px"> Deve chover</label>
+  </div>
+</section>
+</div>
+
+<section style="margin-top:36px">
+  <div class="lhead">
+    <h2>O que levar</h2>
+    <div class="prog"><div class="meta" id="pt">0 de 0 itens na mala</div><div class="pbar"><i id="pb" style="width:0"></i></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" id="copy" type="button">Copiar lista</button><button class="ghost" id="clr" type="button">Desmarcar tudo</button></div>
+  </div>
+  <div class="cols" id="list"></div>
+  <div class="tips" id="tips"></div>
+</section>
+<p class="foot" style="margin-top:28px">Previsão do tempo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (cobre até 16 dias a partir de hoje). Mapas detalhados: <a href="https://www.windy.com/" target="_blank" rel="noopener">Windy</a>. Regras de bagagem variam por companhia aérea: confira antes de embarcar.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const WD=['dom','seg','ter','qua','qui','sex','sáb'];
+let stops=[{q:'Gramado',days:5,place:{name:'Gramado',admin1:'Rio Grande do Sul',country:'Brasil',country_code:'BR',latitude:-29.3789,longitude:-50.8744}}];
+const totalDays=()=>Math.max(1,Math.min(60,stops.reduce((a,b)=>a+(+b.days||0),0)));
+const names=()=>stops.map(x=>x.place?x.place.name:(x.q||'Destino'));
+let wx=null, mode='api', items=[], checked={};
+try{checked=JSON.parse(localStorage.getItem('mala-check')||'{}')}catch(e){}
+$('ida').value=today();
+
+const val=n=>document.querySelector('input[name='+n+']:checked').value;
+
+/* ---------- clima ---------- */
+async function geocode(q){
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=5&language=pt&format=json&name='+encodeURIComponent(q));
+  if(!r.ok) throw new Error('geo');
+  return (await r.json()).results||[];
+}
+async function forecast(p,start,n){
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,uv_index_max,wind_speed_10m_max&timezone=auto&forecast_days=16';
+  const r=await fetch(u); if(!r.ok) throw new Error('wx');
+  const d=(await r.json()).daily, out=[];
+  const end=parseD(start); end.setDate(end.getDate()+n-1);
+  d.time.forEach((t,i)=>{const dt=parseD(t);if(dt>=parseD(start)&&dt<=end)out.push({t,code:d.weather_code[i],max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],pp:d.precipitation_probability_max[i]??0,mm:d.precipitation_sum[i]??0,uv:d.uv_index_max[i]??0,wind:d.wind_speed_10m_max[i]??0})});
+  return out;
+}
+function summary(){
+  if(mode==='api'&&wx&&wx.length){
+    const mn=Math.min(...wx.map(d=>d.min)),mx=Math.max(...wx.map(d=>d.max));
+    return {min:mn,max:mx,rainDays:wx.filter(d=>d.pp>=50||d.mm>=2).length,uv:Math.max(...wx.map(d=>d.uv)),wind:Math.max(...wx.map(d=>d.wind)),snow:wx.some(d=>[71,73,75,77,85,86].includes(d.code)),storm:wx.some(d=>d.code>=95),partial:wx.length<totalDays()};
+  }
+  const c=val('clima'),rain=$('chuva').checked;
+  const p={frio:[3,14,2],ameno:[13,24,5],quente:[22,33,9]}[c];
+  return {min:p[0],max:p[1],rainDays:rain?2:0,uv:p[2],wind:15,snow:false,storm:false,manual:true};
+}
+
+/* ---------- lista ---------- */
+function build(){
+  const n=totalDays(), sx=val('sexo'), tr=val('trans'), big=val('mala')==='g', w=summary();
+  const cold=w.min<12, veryCold=w.min<5, hot=w.max>=26, veryHot=w.max>=30, mild=!hot&&w.max>=18, rain=w.rainDays>0;
+  const intl=stops.some(x=>x.place&&x.place.country_code&&x.place.country_code!=='BR');
+  const ob=new Set([...document.querySelectorAll('input[name=obj]:checked')].map(i=>i.value));
+  const multi=stops.length>1;
+  const comp=document.querySelector('input[name=comp]:checked').value;
+  const capTop=big?12:6, capUnder=big?14:7;
+  const wash=n>capUnder;
+  const L=[]; const add=(cat,name,q,note,vol)=>L.push({cat,name,q:q||'',note:note||'',vol:vol||0});
+  const C='Roupas', A='Acessórios e calçados', H='Higiene', D='Documentos e dinheiro', E='Eletrônicos', V='Para a viagem', S='Saúde';
+  const under=Math.min(n+1,capUnder), tops=Math.min(Math.ceil(n*(hot?1:.8)),capTop), bottoms=Math.min(Math.ceil(n/(hot?2:3))+1,big?6:3);
+  add(C,sx==='f'?'Calcinhas':sx==='m'?'Cuecas':'Roupas íntimas',under,wash?'Planeje lavar durante a viagem':'',.3);
+  if(sx==='f') add(C,'Sutiãs',Math.min(Math.ceil(n/3)+1,big?5:3),'',.4);
+  add(C,'Meias',hot&&!cold?Math.min(Math.ceil(n/2),capUnder):under,veryCold?'Inclua pares grossos':'',.2);
+  add(C,hot?'Camisetas leves':cold?'Blusas de manga longa':'Camisetas / blusas',tops,'',.8);
+  if(cold&&hot) add(C,'Camisetas leves para as horas quentes',Math.min(Math.ceil(n/2),big?5:3),'Amplitude térmica grande',.6);
+  if(hot) add(C,sx==='f'?'Shorts, saias ou bermudas':'Bermudas',Math.min(Math.ceil(n/2),big?5:3),'',.8);
+  if(!veryHot||cold) add(C,'Calças',bottoms,'',1.6);
+  if(sx==='f'&&(hot||mild)) add(C,'Vestido',big?2:1,'',1);
+  add(C,'Pijama',n>4?2:1,'',1);
+  if(cold||mild) add(C,'Moletom ou suéter',big?2:1,'',2);
+  if(cold) add(C,veryCold?'Casaco pesado':'Jaqueta',1,'Viaje vestindo ele',big?3:0);
+  else add(C,'Casaquinho leve',1,'Para a noite e ar-condicionado',1);
+  if(veryCold){add(C,'Segunda pele (blusa e calça térmica)',big?2:1,'',1);add(A,'Gorro, cachecol e luvas',1,'',1)}
+  if(veryHot||(hot&&w.uv>=6)) add(C,'Roupa de banho',big?2:1,'',.4);
+  add(C,'Uma roupa mais arrumada',1,'Para jantar ou passeio',1.5);
+  add(A,'Calçado confortável para caminhar',1,'Viaje com ele no pé',0);
+  if(big||n>3) add(A,hot?'Sandália ou chinelo':'Segundo par de calçados',1,'',hot?1:3);
+  else if(hot) add(A,'Chinelo',1,'',1);
+  if(rain) add(A,big?'Guarda-chuva':'Guarda-chuva compacto',1,w.rainDays+' dia(s) com chuva provável',1);
+  if(rain&&(cold||w.wind>30)) add(A,'Capa de chuva ou corta-vento',1,'',1);
+  if(w.uv>=5||hot) add(A,'Óculos de sol e boné/chapéu',1,'',.6);
+  add(A,'Bolsa ou mochila pequena para passeios',1,'',1);
+  add(H,'Escova e pasta de dente, fio dental',1,tr==='aviao'?'Pasta até 100 ml':'',.3);
+  const F=sx==='f',liq=tr==='aviao'&&!big?'Até 100 ml no saco transparente':'';
+  if(!F) add(H,'Desodorante',1,tr==='aviao'?'Spray/líquido até 100 ml na bagagem de mão':'',.2);
+  if(!F) add(H,'Shampoo e condicionador',1,tr==='aviao'&&!big?'Frascos de até 100 ml':'',.4);
+  if(!F) add(H,'Sabonete e pente/escova de cabelo',1,'',.3);
+  if(!F&&(w.uv>=3||hot)) add(H,'Protetor solar',1,'UV máximo '+Math.round(w.uv),.3);
+  if(!F&&cold) add(H,'Hidratante e protetor labial',1,'Frio resseca a pele',.2);
+  if(hot||rain) add(H,'Repelente',1,'',.2);
+  if(sx==='f') add(H,'Absorventes ou coletor',1,'Leve mesmo fora do período',.3);
+  const evts=document.querySelector('input[name=tevt]:checked').value==='sim'?new Set([...document.querySelectorAll('input[name=evt]:checked')].map(i=>i.value)):new Set();
+  const festa=['casam','form','aniv','jantar'].some(k=>evts.has(k));
+  if(F){const CB='Cabelo',RO='Rosto',CO='Corpo';
+    add(CB,'Shampoo e condicionador',1,liq,.4);add(CB,'Máscara ou creme de tratamento',1,liq||'Sachê ocupa menos espaço',.3);add(CB,'Leave-in ou creme de pentear',1,liq,.2);
+    if(hot||ob.has('praia')) add(CB,'Protetor capilar (sol, sal e cloro)',1,'',.2);
+    if(big||festa) add(CB,'Secador ou chapinha / babyliss',1,intl?'Confira a voltagem do destino':'Confira se o hotel tem secador',1.5);
+    add(CB,'Protetor térmico',1,'Se for usar secador ou chapinha',.2);add(CB,'Óleo finalizador ou anti-frizz',1,rain?'Útil com tempo úmido':'',.1);add(CB,'Escova, pente, elásticos e grampos',1,'',.3);
+    add(RO,'Sabonete facial',1,liq,.2);add(RO,'Hidratante facial',1,cold?'Frio resseca a pele':'',.1);add(RO,'Protetor solar facial',1,w.uv>=3?'UV máximo '+Math.round(w.uv):'',.1);
+    add(RO,'Demaquilante ou água micelar',1,'',.2);add(RO,'Maquiagem do dia a dia',1,'Base, corretivo, máscara de cílios, batom',.4);
+    if(festa||evts.has('show')||evts.has('balada')) add(RO,'Maquiagem para a noite',1,'Sombra, delineador, iluminador',.3);
+    add(RO,'Pincéis ou esponja',1,'',.2);add(RO,'Protetor labial',1,'',0);add(RO,'Sérum ou creme de noite',1,'Opcional',.1);
+    add(CO,'Sabonete ou gel de banho',1,liq,.3);add(CO,'Hidratante corporal',1,liq,.3);add(CO,'Desodorante',1,tr==='aviao'?'Spray/líquido até 100 ml':'',.2);
+    if(w.uv>=3||hot) add(CO,'Protetor solar corporal',1,liq,.3);if(hot||ob.has('praia')) add(CO,'Pós-sol',1,'',.2);
+    add(CO,'Perfume',1,tr==='aviao'?'Frasco até 100 ml ou miniatura':'',.2);add(CO,'Lâmina ou cera para depilação',1,'',.1);add(CO,'Kit de unhas (lixa, alicate, esmalte)',1,tr==='aviao'?'Alicate e tesoura só na mala despachada':'',.2);
+  }
+  if(sx==='m') add(H,'Barbeador e espuma',1,tr==='aviao'?'Lâmina descartável ou elétrico; espuma até 100 ml':'',.3);
+  if(sx==='n') add(H,'Barbeador ou depilação',1,'Se usar',.3);
+  add(H,'Nécessaire',1,'',.3);
+  add(S,'Remédios de uso contínuo',1,'Na bagagem de mão, com receita',.2);
+  add(S,'Analgésico, antialérgico e remédio de enjoo',1,'',.2);
+  if(intl) add(S,'Seguro-viagem',1,'Obrigatório em vários países',0);
+  add(D,'Documento com foto',1,'',0);
+  if(intl) add(D,'Passaporte (e visto, se exigido)',1,stops.filter(x=>x.place&&x.place.country_code&&x.place.country_code!=='BR').map(x=>x.place.country).filter((v,i,a)=>a.indexOf(v)===i).join(', '),0);
+  add(D,'Cartões e algum dinheiro',1,intl?'Moeda local ou cartão internacional':'',0);
+  if(tr==='aviao') add(D,'Cartão de embarque',1,'No celular ou impresso',0);
+  if(tr==='carro'){add(D,'CNH e documento do carro (CRLV)',1,'',0);add(D,'Cartão de pedágio ou dinheiro trocado',1,'',0)}
+  add(E,'Celular',1,'',0);
+  add(E,'Carregador de celular (fonte e cabo)',1,'',.2);
+  add(E,'Cabo de carregamento reserva',1,'Mais comprido ajuda em hotel',.1);
+  add(E,'Power bank',1,tr==='aviao'?'Só na bagagem de mão, nunca despachado':'',.3);
+  if(tr==='carro') add(E,'Carregador veicular e suporte de celular',1,'',.3);
+  add(E,'Fone de ouvido (com fio ou bluetooth) e estojo de carga',1,'',.1);
+  add(E,'Smartwatch e carregador',1,'Se usar',.1);
+  if(multi||n>4||comp!=='so') add(E,'Carregador com várias portas USB ou filtro de linha',1,'Hotel costuma ter poucas tomadas',.4);
+  if(intl){add(E,'Adaptador de tomada universal',1,'',.2);add(E,'Chip ou eSIM internacional',1,'Compre antes de embarcar',0)}
+  if(ob.has('tur')||evts.size||ob.has('praia')||ob.has('trilha')) add(E,'Câmera, cartão de memória e bateria extra',1,'Opcional',.8);
+  if(ob.has('desc')||tr==='aviao') add(E,'Tablet ou e-reader e carregador',1,'Filmes e livros baixados antes',.6);
+  add(E,'Organizador de cabos',1,'',.2);
+  if(tr==='aviao'){add(V,'Saco plástico transparente de 1 litro',1,'Para os líquidos de até 100 ml',0);add(V,'Garrafa de água vazia',1,'Encha depois do raio-x',.5);add(V,'Travesseiro de pescoço',1,n>0&&intl?'Voo longo':'Opcional',big?1:0)}
+  if(tr==='carro'){add(V,'Água e lanches para a estrada',1,'',0);add(V,'Óculos de sol para dirigir',1,'',0);add(V,'Playlist ou podcasts baixados',1,'',0)}
+  if(wash||n>5) add(V,'Saco para roupa suja',1,'',.2);
+  add(V,'Cadeado para a mala',1,'',.1);
+
+  let O;
+  if(ob.has('neg')){O='Negócios';
+    if(sx==='f'){add(O,'Roupas sociais (blazer, calça ou saia social, camisa)',Math.min(Math.ceil(n/2),big?4:2),'Combine peças para repetir',2);add(O,'Sapato social',1,'',3)}
+    else{add(O,'Camisas sociais',Math.min(n,big?6:3),'',.8);add(O,sx==='m'?'Terno ou blazer e calça social':'Blazer e calça social',1,'Viaje com o blazer no corpo',3);add(O,'Sapato social e cinto',1,'',3)}
+    add(O,'Notebook e carregador',1,tr==='aviao'?'Na bagagem de mão':'',1.5);add(O,'Cartões de visita e material da reunião',1,'',.2);}
+  if(ob.has('tur')){O='Turismo';add(O,'Mochila de passeio',1,'',0);add(O,'Garrafa de água reutilizável',1,'',.5);add(O,'Mapas e roteiros offline no celular',1,'',0);}
+  if(ob.has('desc')){O='Descanso';add(O,'Livro ou e-reader',1,'',.6);add(O,'Roupas confortáveis para ficar à toa',big?3:2,'',.8);add(O,'Máscara de dormir e protetor auricular',1,'',.1);}
+  if(ob.has('praia')){O='Praia';add(O,'Roupas de banho',Math.min(Math.ceil(n/2)+1,big?4:2),'',.4);add(O,'Saída de praia ou camiseta UV',1,'',.6);add(O,'Toalha de praia (ou canga)',1,big?'':'Canga ocupa menos espaço',big?2:.5);add(O,'Protetor solar FPS 50 e pós-sol',1,tr==='aviao'&&!big?'Frascos até 100 ml ou compre lá':'',.5);add(O,'Capa à prova d\'água para o celular',1,'',.1);
+    if(!(hot||ob.has('desc'))) add(O,'Chinelo',1,'',1);}
+  if(ob.has('trilha')){O='Trilha';add(O,'Tênis ou bota de trilha',1,'Viaje com ele no pé',big?0:0);add(O,'Roupas dry-fit',Math.min(Math.ceil(n/2),big?4:2),'Secam rápido',.5);add(O,'Meias de trilha',Math.min(n,big?4:2),'Evitam bolhas',.2);add(O,'Mochila de ataque',1,'',0);add(O,'Garrafa ou bolsa de hidratação',1,'',.5);add(O,'Lanterna de cabeça',1,'',.2);add(O,'Kit de primeiros socorros',1,'Curativos, bandagem, antisséptico',.3);
+    if(!rain) add(O,'Corta-vento leve',1,'O tempo muda rápido na montanha',.6);
+    if(!(hot||rain)) add(O,'Repelente',1,'',.2);}
+  if(ob.has('esp')){O='Esporte';add(O,'Roupas de treino',Math.min(Math.ceil(n/2)+1,big?5:3),'',.6);add(O,'Tênis esportivo',1,'',big?3:0);add(O,'Toalha pequena e garrafa',1,'',.5);
+    const es=new Set([...document.querySelectorAll('input[name=esp]:checked')].map(i=>i.value));
+    if(!es.size) add(O,'Equipamento do seu esporte',1,'Escolha os esportes para detalhar',1);
+    if(es.has('musc')){O='Musculação';add(O,'Luvas ou strap',1,'',.2);add(O,'Fone de ouvido para treinar',1,'',0);add(O,'Coqueteleira e suplemento',1,tr==='aviao'?'Pó em embalagem fechada':'',.6);}
+    if(es.has('surf')){O='Surf';add(O,'Prancha com capa',1,tr==='aviao'?'Bagagem especial: consulte taxa da companhia':'Rack ou suporte no carro',0);add(O,'Leash e parafina',1,'',.3);add(O,'Lycra ou camiseta UV',2,'',.4);if(w.min<20)add(O,'Roupa de borracha (long ou short john)',1,'Água fria com mínima de '+Math.round(w.min)+'°',3);add(O,'Protetor solar em bastão para o rosto',1,'',0);}
+    if(es.has('fut')){O='Futebol';add(O,'Chuteira (campo ou society)',1,'',3);add(O,'Caneleira e meião',1,'',.6);add(O,'Camisa e calção de jogo',2,'',.6);}
+    if(es.has('raq')){O='Raquete';add(O,'Raquete com capa',1,tr==='aviao'?'Pode ir na bagagem de mão na maioria das companhias':'',1);add(O,'Bolas ou petecas',1,'',.6);add(O,'Tênis de quadra',1,'',3);add(O,'Munhequeira e overgrip',1,'',.1);}
+    if(es.has('bike')){O='Bike';add(O,'Capacete',1,'',2);add(O,'Bermuda com forro e camisa de ciclismo',Math.min(Math.ceil(n/2),big?3:2),'',.4);add(O,'Luvas de ciclismo',1,'',.1);add(O,'Caramanhola',1,'',.3);add(O,'Câmara reserva, espátula e bomba',1,'',.5);add(O,'Luzes dianteira e traseira',1,'',.1);
+      add(O,tr==='aviao'?'Case ou caixa de bike':'Suporte de bike no carro',1,tr==='aviao'?'Bagagem especial: consulte taxa':'',0);}
+    if(es.has('nat')){O='Natação';add(O,sx==='f'?'Maiô de natação':sx==='m'?'Sunga de natação':'Roupa de natação',2,'',.3);add(O,'Óculos e touca',1,'',.2);add(O,'Toalha de microfibra',1,'Seca rápido',.4);}
+    if(es.has('corr')){O='Corrida';add(O,'Tênis de corrida',1,'',3);add(O,'Roupas de corrida',Math.min(Math.ceil(n/2),big?4:2),'',.4);add(O,'Meias de corrida',Math.min(Math.ceil(n/2),3),'',.1);add(O,'Relógio ou GPS',1,'',.1);add(O,'Cinto de hidratação ou pochete',1,'',.3);if(hot)add(O,'Viseira',1,'',.2);}
+  }
+  if(comp==='amigos'){O='Com amigos';add(O,'Roupas para sair à noite',Math.min(Math.ceil(n/3),big?3:2),'',1.2);add(O,'Caixinha de som',1,'',.6);add(O,'Baralho ou jogo de cartas',1,'',.1);add(O,'App para dividir as despesas',1,'Combine antes de viajar',0);}
+  if(comp==='rom'){O='Viagem romântica';add(O,'Roupa especial para um jantar a dois',1,'',1.2);add(O,'Perfume',1,tr==='aviao'?'Até 100 ml':'',.2);add(O,sx==='f'?'Lingerie especial':'Roupa íntima especial',1,'',.1);add(O,'Preservativos',1,'',0);add(O,'Surpresa ou presente',1,'Opcional',.3);}
+  if(comp==='fam'){O='Com a família';add(O,'Documentos de todos',1,'RG ou certidão das crianças; autorização se viajarem sem um dos pais',0);add(O,'Kit de remédios da família',1,'Antitérmico infantil, termômetro, curativos',.4);add(O,'Lenços umedecidos e álcool em gel',1,'',.3);add(O,'Lanches para dividir no caminho',1,'',0);add(O,'Jogos e entretenimento para o trajeto',1,'',.3);}
+  const EV={show:'Show',jantar:'Jantar romântico',casam:'Casamento',form:'Formatura',aniv:'Aniversário',balada:'Balada eletrônica'};
+  const gala=(k,longo)=>{O=EV[k];
+    if(sx==='f'){add(O,longo?'Vestido de festa longo':'Vestido de festa',1,'Confira o traje no convite',2);add(O,'Sapato de festa e sapatilha reserva',1,'',2.5);add(O,'Bolsa de festa e bijuterias',1,'',.5);if(cold)add(O,'Xale, casaqueto ou meia-calça',1,'',.6);}
+    else if(sx==='m'){add(O,'Terno com camisa social e gravata',1,tr==='aviao'&&!big?'Vá com ele no corpo ou numa capa de terno':'Capa de terno evita amassar',4);add(O,'Sapato social, cinto e meias sociais',1,'',3);}
+    else{add(O,'Traje de festa completo',1,'Confira o traje no convite',4);add(O,'Sapato de festa',1,'',3);}
+    add(O,'Presente ou envelope',1,'',.5);};
+  if(evts.has('casam')) gala('casam',true);
+  if(evts.has('form')) gala('form',true);
+  if(evts.has('casam')||evts.has('form')) add(V,'Kit de costura e vaporizador portátil',1,'Para tirar o amassado do traje',.6);
+  if(evts.has('aniv')){O=EV.aniv;add(O,'Roupa para a festa',1,'',1.5);add(O,'Presente',1,'',.5);}
+  if(evts.has('jantar')&&comp!=='rom'){O=EV.jantar;add(O,sx==='f'?'Vestido ou look especial':'Camisa e calça mais arrumadas',1,'',1.2);add(O,sx==='f'?'Sandália ou salto':'Sapato',1,'',2.5);add(O,'Perfume',1,'',.2);}
+  else if(evts.has('jantar')){O=EV.jantar;add(O,sx==='f'?'Sandália ou salto':'Sapato mais arrumado',1,'',2.5);add(O,'Reserva do restaurante',1,'',0);}
+  if(evts.has('show')){O=EV.show;add(O,'Roupa leve para ficar em pé por horas',1,'',.8);add(O,'Ingresso no celular',1,'',0);add(O,'Pochete ou bolsa anti-furto',1,'',.3);add(O,'Protetor auricular',1,'',0);if(rain)add(O,'Capa de chuva descartável',1,'Guarda-chuva costuma ser proibido',.2);}
+  if(evts.has('balada')){O=EV.balada;add(O,'Roupa leve para dançar',1,'',.8);add(O,'Tênis confortável',1,'',big?3:0);add(O,'Protetor auricular',1,'Som alto por horas',0);add(O,'Pochete pequena',1,'Leve só documento e um cartão',.3);}
+  if(evts.size){for(let i=L.length-1;i>=0;i--)if(L[i].name==='Uma roupa mais arrumada')L.splice(i,1);}
+  const OC=['Negócios','Turismo','Descanso','Praia','Trilha','Esporte','Musculação','Surf','Futebol','Raquete','Bike','Natação','Corrida','Com amigos','Viagem romântica','Com a família',...Object.values(EV)];const objDup=new Set(L.filter(o=>OC.includes(o.cat)).map(o=>o.name.toLowerCase()));
+  for(let i=L.length-1;i>=0;i--){const o=L[i];if(OC.includes(o.cat))continue;const nm=o.name.toLowerCase();
+    if((ob.has('praia')&&nm==='roupa de banho')||(ob.has('praia')&&nm==='chinelo'&&objDup.has('chinelo'))||(ob.has('trilha')&&nm==='repelente'&&objDup.has('repelente')))L.splice(i,1);}
+  if(multi) add(V,'Saquinhos ou organizadores por destino',1,stops.length+' destinos: separe por clima',.3);
+  items=L.map(o=>({...o,id:(o.cat+'|'+o.name).toLowerCase()}));
+  const used=L.reduce((s,o)=>s+o.vol*(typeof o.q==='number'?o.q:1),0)+3;
+  const cap=big?70:38;
+  const tips=[];
+  if(tr==='aviao'&&!big) tips.push(['Bagagem de mão','Costuma ser até 10 kg e 55 × 35 × 25 cm no Brasil. Todos os líquidos em frascos de até 100 ml, juntos num saco transparente de 1 L.']);
+  else if(tr==='aviao') tips.push(['Mala despachada','Costuma ser 23 kg. Leve remédios, documentos, eletrônicos e uma troca de roupa na bagagem de mão. Power bank e baterias não podem ir despachados.']);
+  if(tr==='carro') tips.push(['De carro','Sem limite de líquidos: leve os frascos normais. Coloque o que vai usar na estrada por cima e a mala pesada no fundo do porta-malas.']);
+  if(!big) tips.push(['Mala menor','Enrole as roupas, use as peças mais volumosas no corpo e combine tudo em poucas cores para repetir peças.']);
+  if(wash) tips.push(['Viagem longa','A lista para em '+capUnder+' trocas de roupa íntima. Separe uma lavagem no meio da viagem.']);
+  if(cold&&hot) tips.push(['Muita variação','Entre '+Math.round(w.min)+'° e '+Math.round(w.max)+'°: vista-se em camadas que dá para tirar.']);
+  if(w.storm) tips.push(['Tempestade prevista','Há previsão de trovoadas. Acompanhe os alertas e evite trilhas e praia nesses dias.']);
+  if(w.snow) tips.push(['Neve','Há previsão de neve: calçado impermeável com sola de borracha.']);
+  if(comp==='fam') tips.push(['Família','Esta lista é só a sua e os itens comuns da família. A mala das crianças fica de fora.']);
+  if(evts.has('casam')||evts.has('form')) tips.push(['Traje de festa','Confira o traje no convite (esporte fino, passeio completo, black tie) e leve o look por último, por cima de tudo.']);
+  if(document.querySelector('input[name=tevt]:checked').value==='sim'&&!evts.size) tips.push(['Evento','Escolha o tipo de evento para a lista incluir a roupa certa.']);
+  if(multi) tips.push(['Vários destinos','Deixe por cima da mala as roupas do próximo destino e guarde a roupa suja separada a cada troca de cidade.']);
+  if(ob.has('neg')&&(ob.has('praia')||ob.has('trilha')||ob.has('esp'))) tips.push(['Negócios + lazer','Escolha roupas sociais neutras que também sirvam para jantar fora, e deixe o lazer para peças leves.']);
+  if(w.partial) tips.push(['Previsão parcial','A previsão só cobre até 16 dias a partir de hoje. Os dias restantes foram estimados pelos dias disponíveis; volte mais perto da data.']);
+  render(n,w,used,cap,tips,tr,big);
+}
+
+/* ---------- desenho ---------- */
+function icon(code){
+  const sun='<circle cx="20" cy="18" r="8" fill="#ffb400"/>';
+  const cloud=(c)=>'<path d="M10 30h20a7 7 0 0 0-1-14 9 9 0 0 0-17 3 6 6 0 0 0-2 11z" fill="'+c+'"/>';
+  if(code<=1) return sun;
+  if(code<=3) return '<circle cx="15" cy="14" r="7" fill="#ffb400"/>'+cloud('#b8c4d0');
+  if(code<=48) return cloud('#9aa7b4');
+  if([71,73,75,77,85,86].includes(code)) return cloud('#9aa7b4')+'<g fill="#7fb4ff"><circle cx="14" cy="35" r="2"/><circle cx="22" cy="37" r="2"/><circle cx="29" cy="34" r="2"/></g>';
+  const drops='<g stroke="#1d5fbf" stroke-width="2.5" stroke-linecap="round"><path d="M14 33l-2 5M21 33l-2 5M28 33l-2 5"/></g>';
+  if(code>=95) return cloud('#6c7886')+'<path d="M21 30l-4 7h4l-2 5" stroke="#ffb400" stroke-width="2.5" fill="none"/>';
+  return cloud('#8b98a6')+drops;
+}
+function suitcase(pct,big){
+  const s=$('sv'),W=s.clientWidth||240,H=s.clientHeight||300;
+  const bw=Math.min(W*.78,H*(big?.62:.55)),bh=H*(big?.78:.68),x=(W-bw)/2,y=H-bh-18;
+  const f=Math.max(0,Math.min(1,pct)),fh=(bh-16)*f;
+  const col=pct>1?'#d62f1a':'var(--or)';
+  s.innerHTML=
+   '<ellipse cx="'+W/2+'" cy="'+(H-10)+'" rx="'+bw*.55+'" ry="7" fill="var(--ln)"/>'+
+   '<rect x="'+(W/2-bw*.18)+'" y="'+(y-30)+'" width="'+bw*.36+'" height="38" rx="9" fill="none" stroke="var(--ink)" stroke-width="7"/>'+
+   '<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+bh+'" rx="18" fill="var(--bg)" stroke="var(--ink)" stroke-width="4"/>'+
+   '<clipPath id="cp"><rect x="'+(x+8)+'" y="'+(y+8)+'" width="'+(bw-16)+'" height="'+(bh-16)+'" rx="12"/></clipPath>'+
+   '<rect clip-path="url(#cp)" x="'+(x+8)+'" y="'+(y+bh-8-fh)+'" width="'+(bw-16)+'" height="'+fh+'" fill="'+col+'" style="transition:all .5s"/>'+
+   [.3,.5,.7].map(k=>'<line x1="'+(x+bw*k)+'" y1="'+(y+6)+'" x2="'+(x+bw*k)+'" y2="'+(y+bh-6)+'" stroke="var(--ink)" stroke-opacity=".18" stroke-width="3"/>').join('')+
+   '<circle cx="'+(x+20)+'" cy="'+(y+bh+6)+'" r="7" fill="var(--ink)"/><circle cx="'+(x+bw-20)+'" cy="'+(y+bh+6)+'" r="7" fill="var(--ink)"/>'+
+   '<text x="'+W/2+'" y="'+(y+bh/2+12)+'" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="40" fill="var(--ink)" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">'+Math.round(pct*100)+'%</text>';
+}
+let last=null;
+const ro=new ResizeObserver(()=>{if(last)suitcase(last.p,last.b)});ro.observe($('fig'));
+
+function render(n,w,used,cap,tips,tr,big){
+  const ida=parseD($('ida').value||today());
+  $('dn').textContent=names().join(' → ');
+  const p0=stops[0].place||{};
+  $('dm').textContent=[stops.length>1?stops.length+' destinos':[p0.admin1,p0.country].filter(Boolean).join(', '),n+(n>1?' dias':' dia')+' a partir de '+pad(ida.getDate())+'/'+pad(ida.getMonth()+1),(tr==='aviao'?'avião':'carro'),'mala '+(big?'maior':'menor')].filter(Boolean).join(' · ');
+  const st=[[Math.round(w.min)+'° a '+Math.round(w.max)+'°','temperatura'+(w.manual?' estimada':'')],[w.rainDays+(w.rainDays===1?' dia':' dias'),'com chuva provável'],[Math.round(used)+' / '+cap+' L','volume estimado']];
+  $('st').innerHTML=st.map(a=>'<div class="stat"><b>'+esc(a[0])+'</b><small>'+esc(a[1])+'</small></div>').join('');
+  const nt=$('nt');
+  if(used>cap){nt.hidden=false;nt.textContent='A lista passa do espaço de uma mala '+(big?'grande':'pequena')+'. Corte repetições, viaje com as peças mais pesadas no corpo ou troque para a mala maior.'}
+  else if(w.manual){nt.hidden=false;nt.textContent='Clima escolhido à mão: a lista não usa a previsão real.'}
+  else nt.hidden=true;
+  last={p:used/cap,b:big}; suitcase(last.p,big);
+  $('wl').innerHTML=stops.filter(x=>x.place&&x.place.latitude!=null).map(x=>{const la=(+x.place.latitude).toFixed(3),lo=(+x.place.longitude).toFixed(3);return '<a target="_blank" rel="noopener" href="https://www.windy.com/?'+la+','+lo+',9">Ver '+esc(x.place.name)+' no Windy</a>'}).join('');
+  $('days').innerHTML=(w.manual?[]:wx).map(d=>{const dt=parseD(d.t);return '<div class="day">'+(stops.length>1?'<div class="s">'+esc(d.stop)+'</div>':'')+'<div class="d">'+WD[dt.getDay()]+' '+pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+'</div><svg viewBox="0 0 40 44">'+icon(d.code)+'</svg><div class="t">'+Math.round(d.max)+'° <span>'+Math.round(d.min)+'°</span></div><div class="rb"><i style="width:'+Math.round(d.pp)+'%"></i></div><div class="p">'+Math.round(d.pp)+'% chuva</div></div>'}).join('');
+  const cats=[...new Set(items.map(i=>i.cat))];
+  $('list').innerHTML=cats.map(c=>{const its=items.filter(i=>i.cat===c);return '<div class="cat"><h3>'+esc(c)+'<small>'+its.length+' itens</small></h3>'+its.map(i=>'<label class="it'+(checked[i.id]?' done':'')+'"><input type="checkbox" data-id="'+esc(i.id)+'"'+(checked[i.id]?' checked':'')+'><span>'+esc(i.name)+(i.note?'<em>'+esc(i.note)+'</em>':'')+'</span>'+(i.q>1?'<b class="q">× '+i.q+'</b>':'')+'</label>').join('')+'</div>'}).join('');
+  $('tips').innerHTML=tips.map(t=>'<div class="tip"><b>'+esc(t[0])+'</b>'+esc(t[1])+'</div>').join('');
+  prog();
+}
+function prog(){
+  const done=items.filter(i=>checked[i.id]).length;
+  $('pt').textContent=done+' de '+items.length+' itens na mala';
+  $('pb').style.width=(items.length?done/items.length*100:0)+'%';
+}
+
+/* ---------- eventos ---------- */
+async function run(){
+  $('go').textContent='Buscando previsão…';
+  let fora=false;
+  try{
+    wx=[];let start=parseD($('ida').value||today());
+    for(const st of stops){
+      const q=(st.q||'').trim();
+      if(!st.place||q.toLowerCase()!==String(st.place.name).toLowerCase()){
+        if(!q) throw new Error('vazio');
+        const r=await geocode(q); if(!r.length) throw new Error('nao:'+q);
+        st.place=r[0];
+      }
+      const sd=start.getFullYear()+'-'+pad(start.getMonth()+1)+'-'+pad(start.getDate());
+      const f=await forecast(st.place,sd,+st.days||1);
+      if(!f.length) fora=true;
+      f.forEach(d=>d.stop=st.place.name); wx.push(...f);
+      start.setDate(start.getDate()+(+st.days||1));
+    }
+    if(!wx.length) throw new Error('fora');
+    mode='api';$('man').classList.remove('on');
+  }catch(e){
+    mode='manual';
+    const m=e.message;
+    $('manTxt').textContent=m==='fora'?'As datas estão além dos 16 dias de previsão. Escolha o clima esperado:':m.startsWith('nao:')?'Não encontrei "'+m.slice(4)+'". Confira o nome ou escolha o clima:':'Não deu para buscar a previsão agora. Escolha o clima esperado:';
+    $('man').classList.add('on');
+    stops.forEach(st=>{if(!st.place||st.q.trim().toLowerCase()!==String(st.place.name).toLowerCase())st.place={name:st.q.trim()||'Destino',admin1:'',country:'',country_code:''}});
+  }
+  $('go').textContent='Montar minha mala';
+  build();
+}
+let tmr;
+function drawStops(){
+  $('stops').innerHTML=stops.map((st,i)=>'<div class="stop"><input type="text" id="st-q-'+i+'" data-i="'+i+'" aria-label="Destino '+(i+1)+'" placeholder="Ex.: Lisboa, Recife" value="'+esc(st.q)+'"><input type="number" id="st-d-'+i+'" data-d="'+i+'" aria-label="Dias em '+esc(st.q||'destino')+'" min="1" max="30" value="'+(+st.days||1)+'"><button type="button" class="x" data-x="'+i+'" aria-label="Remover destino"'+(stops.length<2?' disabled style="opacity:.35"':'')+'>×</button><ul class="sugg" id="sg-'+i+'" hidden></ul></div>').join('');
+  $('tot').textContent=totalDays()+(totalDays()>1?' dias':' dia');
+}
+drawStops();
+$('addStop').addEventListener('click',()=>{if(stops.length>=6)return;stops.push({q:'',days:3,place:null});drawStops();$('st-q-'+(stops.length-1)).focus()});
+$('stops').addEventListener('click',e=>{
+  const x=e.target.closest('[data-x]');if(x&&stops.length>1){stops.splice(+x.dataset.x,1);drawStops();run();return}
+  const b=e.target.closest('[data-pick]');if(b){const [i,k]=b.dataset.pick.split(':').map(Number);const st=stops[i];st.place=st._r[k];st.q=st.place.name;drawStops();run()}
+});
+$('stops').addEventListener('change',e=>{const d=e.target.dataset.d;if(d!=null){stops[+d].days=Math.max(1,Math.min(30,+e.target.value||1));drawStops();run()}});
+$('stops').addEventListener('input',e=>{
+  const i=e.target.dataset.i;if(i==null)return;const st=stops[+i];st.q=e.target.value;clearTimeout(tmr);
+  const ul=$('sg-'+i),q=st.q.trim();if(q.length<3){ul.hidden=true;return}
+  tmr=setTimeout(async()=>{try{const r=await geocode(q);st._r=r;
+    ul.innerHTML=r.map((p,k)=>'<li><button type="button" data-pick="'+i+':'+k+'">'+esc([p.name,p.admin1,p.country].filter(Boolean).join(', '))+'</button></li>').join('');ul.hidden=!r.length;
+  }catch(x){ul.hidden=true}},350);
+});
+$('f').addEventListener('submit',e=>{e.preventDefault();clearTimeout(tmr);document.querySelectorAll('.stop .sugg').forEach(u=>u.hidden=true);run()});
+const subs=()=>{$('espBox').hidden=!$('ob-esp').checked;$('evtBox').hidden=!$('ev-sim').checked};subs();
+document.querySelectorAll('input[name=sexo],input[name=trans],input[name=mala],input[name=obj],input[name=esp],input[name=comp],input[name=tevt],input[name=evt]').forEach(r=>r.addEventListener('change',()=>{subs();build()}));
+document.querySelectorAll('input[name=clima],#chuva').forEach(r=>r.addEventListener('change',build));
+$('ida').addEventListener('change',run);
+$('list').addEventListener('change',e=>{const c=e.target.closest('input[data-id]');if(!c)return;checked[c.dataset.id]=c.checked;c.closest('.it').classList.toggle('done',c.checked);try{localStorage.setItem('mala-check',JSON.stringify(checked))}catch(x){}prog()});
+$('clr').addEventListener('click',()=>{checked={};try{localStorage.removeItem('mala-check')}catch(x){}build()});
+$('copy').addEventListener('click',async()=>{
+  const cats=[...new Set(items.map(i=>i.cat))];
+  const txt='Mala para '+names().join(', ')+'\n\n'+cats.map(c=>c+'\n'+items.filter(i=>i.cat===c).map(i=>'[ ] '+i.name+(i.q>1?' x'+i.q:'')).join('\n')).join('\n\n');
+  try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copiada!'}catch(x){$('copy').textContent='Não foi possível copiar'}
+  setTimeout(()=>$('copy').textContent='Copiar lista',2000);
+});
+run();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
